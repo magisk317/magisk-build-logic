@@ -1,6 +1,6 @@
 include:
   - project: magisk3171/shared/magisk-ci-toolkit
-    ref: f96af187197c8f25dc050f4504779e8e4503d67c
+    ref: a5114c5c5523e0306ed2efc14164ffd1dc168fef
     file: /.gitlab/ci/renovate.yml
 
   # Bridges into the protected toolkit controller, which merges the merge
@@ -10,7 +10,7 @@ include:
   # for a human to merge them. Requires magisk3171/shared/magisk-build-logic to
   # be listed in the controller allowlist (ci/trusted_projects.sh).
   - project: magisk3171/shared/magisk-ci-toolkit
-    ref: f96af187197c8f25dc050f4504779e8e4503d67c
+    ref: a5114c5c5523e0306ed2efc14164ffd1dc168fef
     file: /.gitlab/ci/cancel-mr-pipelines.yml
 
   # GitHub redundancy mirror. GitLab owns this repository -- source, dependency
@@ -18,14 +18,14 @@ include:
   # a forced copy of the default branch plus the tags. See the toolkit's
   # docs/hosting-cutover.md before changing anything about the mirror.
   - project: magisk3171/shared/magisk-ci-toolkit
-    ref: f96af187197c8f25dc050f4504779e8e4503d67c
+    ref: a5114c5c5523e0306ed2efc14164ffd1dc168fef
     file: /.gitlab/ci/utility.yml
   - project: magisk3171/shared/magisk-ci-toolkit
-    ref: f96af187197c8f25dc050f4504779e8e4503d67c
+    ref: a5114c5c5523e0306ed2efc14164ffd1dc168fef
     file: /.gitlab/ci/github-sync.yml
 
 variables:
-  MAGISK_CI_TOOLKIT_REF: "f96af187197c8f25dc050f4504779e8e4503d67c"
+  MAGISK_CI_TOOLKIT_REF: "a5114c5c5523e0306ed2efc14164ffd1dc168fef"
   MAGISK_CI_TOOLKIT_REPOSITORY: "https://gitlab.com/magisk3171/shared/magisk-ci-toolkit.git"
   MAGISK_RENOVATE_REPOSITORY: "magisk3171/shared/magisk-build-logic"
   MAGISK_CANCEL_OLDER_MR_PIPELINES: "true"
