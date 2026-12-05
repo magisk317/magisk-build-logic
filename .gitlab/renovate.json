@@ -18,5 +18,8 @@
       ],
       "enabled": false
     }
+  ],
+  "ignoreDeps": [
+    "compileSdk"
   ]
 }
