@@ -28,7 +28,7 @@ val buildLogicBytecodeVersion = catalogVersion("javaBytecode")
 // for module compilation. Same ceiling pattern as the detekt jvmTarget clamp
 // in the consumer repos.
 val buildLogicCompileVersion = buildLogicBytecodeVersion.toInt().coerceAtMost(26).toString()
-val junitVersion = "6.1.3"
+val junitVersion = catalogVersion("junit-jupiter")
 
 java {
     sourceCompatibility = JavaVersion.toVersion(buildLogicCompileVersion)
