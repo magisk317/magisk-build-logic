@@ -11,7 +11,12 @@ import org.gradle.api.Project
  * `libs.versions.compileSdk.get().toInt()`, which only supports plain levels.
  */
 fun Project.magiskCompileSdk(): (CompileSdkSpec) -> Unit {
-    val raw = catalogVersion("compileSdk")
+    // A build channel may override the catalog value: the Play bundle must be
+    // compiled against a store-accepted (stable) platform, while a distribution
+    // channel that wants preview APIs can opt in per job with -PcompileSdk=DEV.
+    // The catalog stays the default so a plain `./gradlew` matches what CI ships.
+    val raw = providers.gradleProperty("compileSdk").orNull?.trim()?.takeIf { it.isNotEmpty() }
+        ?: catalogVersion("compileSdk")
     return fun(spec: CompileSdkSpec) {
         when (val sdk = parseAndroidSdkSpec(raw)) {
             is AndroidSdkSpec.ApiLevel -> spec.version = spec.release(sdk.value)
