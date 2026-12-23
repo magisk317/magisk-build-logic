@@ -12,6 +12,7 @@ Current plugin set:
 - `magisk.android.library`
 - `magisk.android.room`
 - `magisk.kotlin.library`
+- `magisk.maven.publish`
 - `magisk.app.packaging`
 - `magisk.app.signing`
 - `magisk.maintenance`
