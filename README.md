@@ -116,19 +116,18 @@ credential aliases are intentionally unsupported. Every application build type d
 consumer uses the shared release signing config; the signing convention does not create
 product-specific build types.
 
-## Shared Gradle Assets
+## Shared Gradle Assets (distribution retired with artifact-first Wave 0)
 
-This repository also carries a shared Gradle asset bundle under
-`shared/gradle/` for wrapper scripts, wrapper metadata, and common
-`gradle.properties` defaults.
-
-- `scripts/sync_consumer_gradle_assets.sh <repo...>` syncs one or more consumer
-  repositories to the shared wrapper and common properties.
-- `scripts/sync_workspace_consumers.sh` syncs the known sibling consumers in the
-  local workspace (`xinyi-relay`, `XposedSmsCode`, `push/MiPushFramework`).
-
-The sync is intentionally copy-based. It keeps consumer builds reproducible and
-avoids making Gradle startup depend on a moving remote HEAD.
+This repository used to push a shared Gradle asset bundle under
+`shared/gradle/` (wrapper, common `gradle.properties` keys, catalog superset)
+into the consumer repositories through `scripts/sync_consumer_gradle_assets.sh`,
+`scripts/sync_workspace_consumers.sh` and the CI `sync:consumers` job. Wave 0
+retired that superset distribution machine: every consumer owns its wrapper and
+`gradle.properties`, its catalog keys are maintained by that repository's own
+Renovate, and convention plugins arrive as Maven artifacts from the registry.
+What remains here is the version catalog this build reads its own dependency
+versions from and the staged wrapper template, still guarded by
+`scripts/check_wrapper_checksums.sh`.
 
 Because nothing in this repository builds, `shared/gradle/wrapper/` is the one
 Gradle wrapper in the fleet whose checksum is never exercised: a consumer that

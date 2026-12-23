@@ -14,7 +14,7 @@ include:
     file: /.gitlab/ci/cancel-mr-pipelines.yml
 
   # GitHub redundancy mirror. GitLab owns this repository -- source, dependency
-  # automation and the catalog sync below all run here -- and GitHub keeps only
+  # automation all run here -- and GitHub keeps only
   # a forced copy of the default branch plus the tags. See the toolkit's
   # docs/hosting-cutover.md before changing anything about the mirror.
   - project: magisk3171/shared/magisk-ci-toolkit
@@ -35,15 +35,15 @@ variables:
   # so the MR pipeline would otherwise run the quality stage on merged code.
   MAGISK_CANCEL_MERGED_MR_PIPELINES: "true"
 
-# One schedule drives both jobs, ordered by stage: Renovate proposes the bump,
-# then the sync pushes whatever has already landed. No schedule variables are
-# needed -- none of the consumer repos use them either, and this token cannot
-# write them (403 on POST pipeline_schedules/:id/variables).
+# The daily schedule drives Renovate only since Wave 0: the consumer catalog
+# distribution job (sync:consumers) retired with artifact-first, and each
+# consumer's own Renovate now owns its catalog. No schedule variables are
+# needed -- this token cannot write them (403 on POST
+# pipeline_schedules/:id/variables).
 stages:
   - wrapper-verify
   - gradle-build
   - catalog-bump
-  - catalog-sync
   - sync
   - publish
 
@@ -138,9 +138,9 @@ renovate:gitlab:
   extends: .magisk_renovate_gitlab
   interruptible: false
   # The serial loop aborts on the first transient GitLab error - a single 503
-  # during the 7 October rate-limit preview window killed the whole run and,
-  # with it, the consumer sync in the next stage. Renovate is idempotent, so
-  # a rerun refreshes the same branches instead of opening duplicates.
+  # during the 7 October rate-limit preview window killed the whole run.
+  # Renovate is idempotent, so a rerun refreshes the same branches instead of
+  # opening duplicates.
   retry:
     max: 2
   stage: catalog-bump
@@ -158,27 +158,6 @@ renovate:gitlab:
 cancel:older:mr:pipelines:
   extends: .magisk_cancel_older_mr_pipelines
   stage: catalog-bump
-
-# Syncs the shared Gradle version catalog from build-logic into every consumer
-# repo and pushes directly (no MR gate). Shares the daily schedule with
-# Renovate, one stage later: Renovate opens or refreshes the merge requests, the
-# controller merges them, and the next run carries them to the consumers.
-# Requires the CONSUMER_SYNC_TOKEN CI variable (a GitLab token with push access
-# to all three consumer repos).
-sync:consumers:
-  # Uses the pre-baked utility image which already includes bash, python3, and git,
-  # avoiding runtime apk add latency during catalog sync.
-  image: "registry.gitlab.com/magisk3171/shared/magisk-ci-toolkit/utility:3.24"
-  stage: catalog-sync
-  tags:
-    - magisk-arm64-linux
-  rules:
-    - if: '$CI_PIPELINE_SOURCE == "schedule"'
-    - if: '$CI_PIPELINE_SOURCE == "web"'
-  script:
-    - bash scripts/sync_and_push_consumers.sh
-  variables:
-    CONSUMER_SYNC_TOKEN: $CONSUMER_SYNC_TOKEN
 
 sync:github:
   extends: .magisk_github_sync

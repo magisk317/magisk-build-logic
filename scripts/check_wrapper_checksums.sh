@@ -7,8 +7,8 @@
 # shared/gradle/wrapper is the one Gradle wrapper in the fleet that no build
 # ever executes. A consumer verifies its own committed copy the moment someone
 # runs ./gradlew, so a wrong checksum there fails out loud. Here a mismatch is
-# silent -- nothing reads the file until sync_consumer_gradle_assets.sh installs
-# it into a consumer, which is how the 2026-10-31 Renovate bump (distributionUrl
+# silent -- nothing reads the file at all now that the (Wave 0-retired)
+# asset-sync path no longer installs it into consumers, which is how the 2026-10-31 Renovate bump (distributionUrl
 # moved to 9.9.0-rc-1, checksum left at the 9.9.0-milestone-2 value) sat on main
 # for a day and only surfaced while the submodule pins were being compared.
 #
