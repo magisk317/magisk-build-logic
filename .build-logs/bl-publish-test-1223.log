@@ -1,0 +1,8 @@
+[build-guard] cgroup 预算通过：不可回收已用 1.47G / 上限 11.00G，本次预算 6.50G，余量 9.53G。
+[build-guard] 已登记嵌套构建豁免：本构建 fork 出去的 Test 任务不再抢这把锁（pid=306307 tasks=[test --tests MavenPublishPluginFunctionalTest]）
+[build-guard] configuration-cache 构建：跳过 buildFinished 注册（Gradle 9 把它判为 CC 违规，会让构建直接红），放锁依赖 shutdown hook 与下次构建重入。
+[build-guard] 已获得全局构建锁（pid=306307 project=unknown tasks=[test --tests MavenPublishPluginFunctionalTest]）
+[build-guard] cgroup 预算通过：不可回收已用 1.49G / 上限 11.00G，本次预算 6.50G，余量 9.51G。
+[build-guard] 本 JVM 已持锁（token=306307-5264324836223308），init 脚本重入，复用现有锁。
+[build-guard] 已登记嵌套构建豁免：本构建 fork 出去的 Test 任务不再抢这把锁（同 JVM 重入 token=306307-5264324836223308）
+[build-guard] 持锁构建: magisk-build-logic tasks=[test --tests MavenPublishPluginFunctionalTest]

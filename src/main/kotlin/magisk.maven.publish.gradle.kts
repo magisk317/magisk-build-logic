@@ -14,6 +14,13 @@ import org.gradle.api.publish.maven.MavenPublication
 //     io.github.magisk317.kit without name collisions between sibling kits;
 //   - the version from -PpublishVersion / MAGISK_PUBLISH_VERSION with a
 //     0.0.0-local fallback (same policy as magisk-build-logic itself);
+//   - flavored modules (the distribution channel axis) opt in with a root
+//     gradle.properties entry keyed by project name,
+//     -Pmagisk.kit.flavoredPublish.<module>=<flavor>,<flavor>; each listed
+//     flavor then publishes its "<flavor>Release" variant as
+//     "<artifact>-<flavor>" instead of the bare release component (the ui-kit
+//     governance module is the first consumer: its play/github flavors carry
+//     genuinely different source sets and dependencies);
 //   - the publishing project's own GitLab package registry as the publish
 //     repository, written with the job's CI_JOB_TOKEN header credentials.
 //
@@ -31,18 +38,35 @@ version = providers.gradleProperty("publishVersion")
 val kitArtifactPrefix = providers.gradleProperty("magisk.kit.artifactPrefix").getOrElse("")
 val kitRootArtifact = providers.gradleProperty("magisk.kit.rootArtifact").orNull
 
-// AGP only creates the "release" software component when the variant is
-// declared publishable, so declare it here - otherwise components["release"]
-// does not exist at publication time. The api.dsl LibraryExtension is the
-// type registered under AGP 9's new DSL (android.newDsl=true, the default);
-// the same one magisk.android.library already configures. Sources jars are
-// deliberately NOT published yet - wiring one for three module shapes
-// (AGP, JVM, KMP) without a consumer that needs it is left to a later wave
-// rather than guessed here.
+// Per-module flavor publishing opt-in (Wave 2). A module that compiles the
+// distribution flavor axis has no bare "release" variant to publish; it names
+// its flavors in a root gradle.properties entry keyed by its own project name
+// (gradle.properties is read per build, not per module directory) and gets
+// one publication per "<flavor>Release" variant, artifact id suffixed.
+val flavoredPublish = providers.gradleProperty("magisk.kit.flavoredPublish.${project.name}")
+    .orNull
+    ?.split(',')
+    ?.map { it.trim() }
+    ?.filter { it.isNotEmpty() }
+    .orEmpty()
+
+// AGP only creates a software component for a variant that is declared
+// publishable, so declare it here - otherwise components["release"] does not
+// exist at publication time. Flavored modules declare their <flavor>Release
+// variants instead (they have no bare "release" variant). The api.dsl
+// LibraryExtension is the type registered under AGP 9's new DSL
+// (android.newDsl=true, the default); the same one magisk.android.library
+// already configures. Sources jars are deliberately NOT published yet -
+// wiring one for three module shapes (AGP, JVM, KMP) without a consumer that
+// needs it is left to a later wave rather than guessed here.
 pluginManager.withPlugin("com.android.library") {
     extensions.configure<LibraryExtension> {
         publishing {
-            singleVariant("release")
+            if (flavoredPublish.isEmpty()) {
+                singleVariant("release")
+            } else {
+                flavoredPublish.forEach { singleVariant("${it}Release") }
+            }
         }
     }
 }
@@ -77,6 +101,13 @@ afterEvaluate {
     if (!pluginManager.hasPlugin("org.jetbrains.kotlin.multiplatform")) {
         publishing.publications {
             when {
+                flavoredPublish.isNotEmpty() && pluginManager.hasPlugin("com.android.library") ->
+                    flavoredPublish.forEach { flavor ->
+                        register("mavenKit-$flavor", MavenPublication::class.java) {
+                            artifactId = "$baseName-$flavor"
+                            from(components["${flavor}Release"])
+                        }
+                    }
                 pluginManager.hasPlugin("com.android.library") ->
                     register("mavenKit", MavenPublication::class.java) { from(components["release"]) }
                 pluginManager.hasPlugin("java") ->

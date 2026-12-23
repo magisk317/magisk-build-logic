@@ -139,6 +139,89 @@ class MavenPublishPluginFunctionalTest {
     }
 
     @Test
+    fun `publishes one flavored publication per declared flavor`() {
+        projectDir.resolve("settings.gradle.kts").write(
+            """
+            pluginManagement {
+                repositories {
+                    google()
+                    mavenCentral()
+                    gradlePluginPortal()
+                }
+            }
+            dependencyResolutionManagement {
+                repositories {
+                    google()
+                    mavenCentral()
+                }
+            }
+            rootProject.name = "kit-flavored-fixture"
+            """.trimIndent(),
+        )
+        projectDir.resolve("gradle/libs.versions.toml").write(
+            """
+            [versions]
+            compileSdk = "37"
+            minSdk = "28"
+            targetSdk = "37"
+            javaBytecode = "27"
+            buildTools = "38.0.0-rc2"
+            """.trimIndent(),
+        )
+        projectDir.resolve("build.gradle.kts").write(
+            """
+            plugins {
+                id("magisk.android.library")
+                id("magisk.maven.publish")
+            }
+
+            group = "io.github.magisk317.kit"
+
+            android {
+                namespace = "io.github.magisk317.kitflavoredfixture"
+                flavorDimensions += "distribution"
+                productFlavors {
+                    create("play") { dimension = "distribution" }
+                    create("github") { dimension = "distribution" }
+                }
+            }
+
+            publishing {
+                repositories {
+                    maven {
+                        name = "TestLocal"
+                        url = uri(layout.buildDirectory.dir("test-repo"))
+                    }
+                }
+            }
+            """.trimIndent(),
+        )
+
+        // The ui-kit governance shape: a flavored distribution-axis library
+        // publishes one artifact per channel instead of a bare release.
+        val result = GradleRunner.create()
+            .withProjectDir(projectDir.toFile())
+            .withPluginClasspath()
+            .withArguments(
+                "publishAllPublicationsToTestLocalRepository",
+                "-Pmagisk.kit.flavoredPublish.kit-flavored-fixture=play,github",
+                "-Pmagisk.kit.rootArtifact=uikit-governance",
+                "-PpublishVersion=9.9.9",
+                "--stacktrace",
+            )
+            .build()
+
+        for (flavor in listOf("play", "github")) {
+            val pom = projectDir.resolve(
+                "build/test-repo/io/github/magisk317/kit/uikit-governance-$flavor/9.9.9/uikit-governance-$flavor-9.9.9.pom",
+            )
+            assertTrue(Files.isRegularFile(pom), "expected pom for $flavor in output:\n${result.output.take(800)}")
+            val pomText = Files.readString(pom)
+            assertTrue(pomText.contains("<packaging>aar</packaging>"), pomText)
+        }
+    }
+
+    @Test
     fun `renames submodule and multiplatform publications with the kit prefix`() {
         projectDir.resolve("settings.gradle.kts").write(
             """
