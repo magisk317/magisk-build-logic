@@ -5,7 +5,19 @@ import org.jetbrains.kotlin.gradle.dsl.JvmTarget
 
 plugins {
     `kotlin-dsl`
+    `maven-publish`
 }
+
+// Artifact-first Wave 0 (canonical/ci-release/artifact-first-kit-rollout-2026-12.md):
+// publish the convention plugins to this project's GitLab Maven package
+// registry so consumers stop carrying build-logic as a gitlink includedBuild.
+// Releases come from v<semver> tags; each main push publishes a unique
+// <base>-dev.<pipeline> version so the registry never accepts an overwrite.
+// Local/dev builds keep 0.0.0-local and can publishToMavenLocal for smoke tests.
+group = "io.github.magisk317.build"
+version = providers.gradleProperty("publishVersion")
+    .orElse(providers.environmentVariable("MAGISK_PUBLISH_VERSION"))
+    .getOrElse("0.0.0-local")
 
 val libsCatalog = extensions.getByType<org.gradle.api.artifacts.VersionCatalogsExtension>().named("libs")
 
@@ -73,5 +85,25 @@ tasks.withType<Test>().configureEach {
         showCauses = true
         showStackTraces = true
         showStandardStreams = false
+    }
+}
+
+publishing {
+    repositories {
+        val ciProjectId = providers.environmentVariable("CI_PROJECT_ID").orNull
+        if (ciProjectId != null && ciProjectId.isNotEmpty()) {
+            maven {
+                name = "GitLab"
+                url = uri("https://gitlab.com/api/v4/projects/$ciProjectId/packages/maven")
+                // CI_JOB_TOKEN may write to the job's own project package registry.
+                credentials(HttpHeaderCredentials::class) {
+                    name = "Job-Token"
+                    value = providers.environmentVariable("CI_JOB_TOKEN").get()
+                }
+                authentication {
+                    create<HttpHeaderAuthentication>("header")
+                }
+            }
+        }
     }
 }
