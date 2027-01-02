@@ -52,7 +52,7 @@ class MaintenancePluginFunctionalTest {
             .withArguments("printTestLogging", "--stacktrace")
             .build()
 
-        assertTrue(result.output.contains("TEST_EVENTS [PASSED, SKIPPED, FAILED]"), result.output)
+        assertTrue(result.output.contains("TEST_EVENTS [SKIPPED, FAILED]"), result.output)
         assertTrue(result.output.contains("TEST_EXCEPTION_FORMAT FULL"), result.output)
         assertTrue(result.output.contains("TEST_HEAP 2g"), result.output)
         assertTrue(result.output.contains("TEST_FORK_EVERY 50"), result.output)

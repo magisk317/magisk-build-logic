@@ -76,7 +76,6 @@ tasks.withType<Test>().configureEach {
     }
     testLogging {
         events(
-            TestLogEvent.PASSED,
             TestLogEvent.SKIPPED,
             TestLogEvent.FAILED,
         )

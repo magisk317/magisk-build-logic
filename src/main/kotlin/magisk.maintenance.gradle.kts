@@ -18,7 +18,6 @@ fun Test.configureMagiskTestRuntime() {
     }
     testLogging {
         events(
-            TestLogEvent.PASSED,
             TestLogEvent.SKIPPED,
             TestLogEvent.FAILED,
         )
